@@ -9,7 +9,8 @@ import path from "node:path";
 const DIR = path.join(process.cwd(), "content", "magazine");
 const arg = (k, d) => { const i = process.argv.indexOf(`--${k}`); return i >= 0 ? process.argv[i + 1] : d; };
 const queueDays = Number(arg("queue", "0"));
-const VALID_FROM = "2026-11-12"; // 이 날짜 이후 글부터 아래 기준을 강제(이전 글은 그대로 둔다)
+const VALID_FROM = "2026-11-12";
+const PREFIX_FROM = "2026-12-03"; // 제목 [문제해결연구소] 머리표 적용 시작일 // 이 날짜 이후 글부터 아래 기준을 강제(이전 글은 그대로 둔다)
 
 const todayKST = () => new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10);
 const addDays = (d, n) => new Date(Date.parse(d + "T00:00:00Z") + n * 864e5).toISOString().slice(0, 10);
@@ -49,7 +50,15 @@ for (const p of posts) {
   if (!p.date || p.date < VALID_FROM) continue;
   const where = `${p.file}(${p.date})`;
   for (const k of ["title", "description", "date", "category", "tags"]) if (!p[k]) problems.push(`${where}: ${k} 없음`);
-  if (p.title && p.title.length > 45) problems.push(`${where}: 제목 ${p.title.length}자 — 45자 이하`);
+  // 제목 머리표 + 핵심 키워드(운영자 지시 2026-12-02 — 네이버에서 '문제해결연구소'가 잡히도록)
+  const TITLE_PREFIX = "[문제해결연구소] ";
+  const CORE = ["광고대행", "온라인 광고대행", "SNS 채널 대행", "AX 컨설팅", "AI 솔루션"];
+  const ns = (x) => String(x || "").replace(/\s/g, "");
+  const needPrefix = p.date >= PREFIX_FROM;
+  const bare = needPrefix && p.title?.startsWith(TITLE_PREFIX) ? p.title.slice(TITLE_PREFIX.length) : p.title;
+  if (needPrefix && !p.title?.startsWith(TITLE_PREFIX)) problems.push(`${where}: 제목을 '${TITLE_PREFIX}'로 시작해야 함`);
+  if (needPrefix && !CORE.some((k) => ns(bare).includes(ns(k)))) problems.push(`${where}: 제목에 핵심 키워드(${CORE.join("·")}) 중 하나 필요`);
+  if (bare && bare.length > 45) problems.push(`${where}: 제목 ${bare.length}자(머리표 제외) — 45자 이하`);
   if (p.description && (p.description.length < 50 || p.description.length > 140)) problems.push(`${where}: 설명 ${p.description.length}자 — 50~140자`);
   const n = visible(p.body);
   if (n < 1500) problems.push(`${where}: 본문 ${n}자 — 1,500자 이상`);

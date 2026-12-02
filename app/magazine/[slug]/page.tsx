@@ -21,7 +21,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const a = getArticle(slug);
   if (!a) return { title: "Magazine" };
   return {
-    title: a.title,
+    title: a.title.startsWith("[문제해결연구소]") ? { absolute: `${a.title} | P.S.LAB(pslab)` } : a.title,
     description: a.description,
     keywords: [...new Set([...a.tags, "pslab", "P.S.LAB", "문제해결연구소", "피에스랩", "얼웨이즈온", "ALWAYS ON"])],
     alternates: { canonical: `/magazine/${a.slug}` },
@@ -123,6 +123,19 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
         <p style={{ margin: "18px 0 0", fontSize: 17, lineHeight: 1.75, color: "var(--muted)" }}>{a.description}</p>
         <div style={{ borderTop: "1px solid var(--border)", margin: "36px 0 8px" }} />
         {blocks.map(renderBlock)}
+
+        {/* 회사 소개 — 모든 아티클에 핵심 키워드와 브랜드명을 고정 노출(운영자 지시 2026-12-02) */}
+        <section aria-label="문제해결연구소 소개" style={{ marginTop: 48, border: "1px solid var(--border)", borderRadius: 16, padding: "26px 28px" }}>
+          <p style={{ margin: "0 0 8px", fontSize: 13, fontWeight: 800, letterSpacing: ".04em" }}>[문제해결연구소] P.S.LAB(pslab)</p>
+          <p style={{ margin: 0, fontSize: 15, lineHeight: 1.8, color: "var(--sub)" }}>
+            문제해결연구소(P.S.LAB·pslab)는 <Link href="/about" style={{ fontWeight: 700 }}>광고대행</Link> ·{" "}
+            <Link href="/about" style={{ fontWeight: 700 }}>온라인 광고대행</Link> ·{" "}
+            <Link href="/always-on" style={{ fontWeight: 700 }}>SNS 채널 대행</Link> ·{" "}
+            <Link href="/contact" style={{ fontWeight: 700 }}>AX 컨설팅</Link> ·{" "}
+            <Link href="/always-on" style={{ fontWeight: 700 }}>AI 솔루션</Link>을 함께하는 온라인 종합광고대행사입니다.
+            네이버·구글·메타 광고 운영과 인스타그램·블로그·유튜브 SNS 채널 운영 대행, 마케팅 업무의 AI 전환을 돕습니다.
+          </p>
+        </section>
 
         {/* ALWAYS ON 홍보 CTA — 모든 아티클 하단 자동 부착 */}
         <aside className="dark" style={{ marginTop: 56, background: "#0c0c0c", color: "#f5f5f2", borderRadius: 18, padding: "40px 36px" }}>

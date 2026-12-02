@@ -55,7 +55,7 @@ export const metadata: Metadata = {
     type: "website",
     locale: "ko_KR",
     url: SITE.url,
-    siteName: "P.S.LAB",
+    siteName: "문제해결연구소 P.S.LAB",
     title: "P.S.LAB(pslab) 문제해결연구소 | 온라인 종합광고대행사·SNS 채널 대행·AX 컨설팅",
     description:
       "16년차 온라인 종합광고대행사. 퍼포먼스 마케팅·브랜딩 컨설팅·콘텐츠 제작 + SNS 채널 자동화 솔루션 ALWAYS ON.",

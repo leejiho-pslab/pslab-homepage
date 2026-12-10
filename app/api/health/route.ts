@@ -20,7 +20,18 @@ async function telegramStatus(): Promise<string> {
   if (!token || !chat) return "missing";
   try {
     const r = await fetch(`https://api.telegram.org/bot${token}/getMe`, { cache: "no-store" });
-    return r.ok ? "ok" : `token_invalid_${r.status}`;
+    if (!r.ok) return `token_invalid_${r.status}`;
+    // 받는 방(채팅)에 실제로 닿는지 — 봇이 방에서 빠졌거나 ID가 틀리면 여기서 드러난다
+    const ids = chat.split(",").map((x) => x.trim()).filter(Boolean);
+    const res = await Promise.all(
+      ids.map(async (id) => {
+        const c = await fetch(`https://api.telegram.org/bot${token}/getChat?chat_id=${encodeURIComponent(id)}`, { cache: "no-store" });
+        if (c.ok) return "ok";
+        const j = (await c.json().catch(() => ({}))) as { description?: string };
+        return `chat_error(${(j.description || c.status).toString().slice(0, 60)})`;
+      })
+    );
+    return res.every((x) => x === "ok") ? `ok(${ids.length})` : res.join(",");
   } catch {
     return "unreachable";
   }

@@ -27,7 +27,10 @@ const legacyContact = (d: Inquiry) => [d.phone, d.email].filter(Boolean).join(" 
 async function notifyTelegram(d: Inquiry) {
   const token = process.env.TELEGRAM_BOT_TOKEN;
   const chatId = process.env.TELEGRAM_CHAT_ID;
-  if (!token || !chatId) return;
+  if (!token || !chatId) {
+    console.error("[inquiry] 텔레그램 미설정: TELEGRAM_BOT_TOKEN / TELEGRAM_CHAT_ID 환경변수 없음");
+    return;
+  }
   const text =
     `📩 <b>P.S.LAB 새 문의</b>\n\n` +
     `<b>회사명</b>: ${esc(d.company)}\n` +
@@ -38,12 +41,18 @@ async function notifyTelegram(d: Inquiry) {
     `<b>월 운영예산</b>: ${esc(d.budget)}\n\n` +
     `${esc(d.message)}`;
   try {
-    await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ chat_id: chatId, text, parse_mode: "HTML", disable_web_page_preview: true }),
-    });
-  } catch {}
+    // 받는 사람이 여러 명이면 쉼표로 구분
+    for (const id of chatId.split(",").map((x) => x.trim()).filter(Boolean)) {
+      const r = await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ chat_id: id, text, parse_mode: "HTML", disable_web_page_preview: true }),
+      });
+      if (!r.ok) console.error("[inquiry] 텔레그램 전송 실패", r.status, (await r.text()).slice(0, 200));
+    }
+  } catch (e) {
+    console.error("[inquiry] 텔레그램 오류", String(e).slice(0, 200));
+  }
 }
 
 async function notifyEmail(d: Inquiry) {
@@ -89,6 +98,7 @@ async function saveToSupabase(d: Inquiry) {
     };
     const { error } = await sb.from("inquiries").insert(full);
     if (!error) return;
+    console.error("[inquiry] DB 저장 실패(확장 스키마)", error.message);
     const legacyMessage =
       `[회사] ${d.company}\n[담당자] ${d.manager}${d.position ? ` ${d.position}` : ""}\n` +
       `[전화] ${d.phone || "-"}\n[이메일] ${d.email || "-"}\n[월 운영예산] ${d.budget}\n\n${d.message}`;
@@ -98,7 +108,9 @@ async function saveToSupabase(d: Inquiry) {
       topic: d.topic,
       message: legacyMessage,
     });
-  } catch {}
+  } catch (e) {
+    console.error("[inquiry] DB 오류", String(e).slice(0, 200));
+  }
 }
 
 // 간단한 IP당 속도 제한(같은 IP가 1분에 5건 초과 시 차단) — 스팸 폭주 방지

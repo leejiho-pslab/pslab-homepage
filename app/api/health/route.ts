@@ -13,13 +13,27 @@ import { createClient } from "@supabase/supabase-js";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
+// 알림 설정 여부(값은 노출하지 않음) — 문의 텔레그램 푸시가 안 올 때 원인 확인용(2026-12-10)
+async function telegramStatus(): Promise<string> {
+  const token = process.env.TELEGRAM_BOT_TOKEN;
+  const chat = process.env.TELEGRAM_CHAT_ID;
+  if (!token || !chat) return "missing";
+  try {
+    const r = await fetch(`https://api.telegram.org/bot${token}/getMe`, { cache: "no-store" });
+    return r.ok ? "ok" : `token_invalid_${r.status}`;
+  } catch {
+    return "unreachable";
+  }
+}
+
 export async function GET() {
+  const telegram = await telegramStatus();
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const anon = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
 
   if (!url || !anon) {
     // DB 미설정 상태에서도 사이트 자체는 정상이므로 200으로 알린다.
-    return NextResponse.json({ ok: true, db: "not_configured", ts: new Date().toISOString() });
+    return NextResponse.json({ ok: true, db: "not_configured", telegram, ts: new Date().toISOString() });
   }
 
   try {
@@ -28,10 +42,10 @@ export async function GET() {
     // 보이지 않지만(=데이터 노출 없음) 요청 자체가 활동으로 집계된다.
     const { error } = await sb.from("inquiries").select("id", { head: true, count: "exact" }).limit(1);
     if (error) {
-      return NextResponse.json({ ok: false, db: "error", detail: error.message }, { status: 503 });
+      return NextResponse.json({ ok: false, db: "error", telegram, detail: error.message }, { status: 503 });
     }
-    return NextResponse.json({ ok: true, db: "reachable", ts: new Date().toISOString() });
+    return NextResponse.json({ ok: true, db: "reachable", telegram, ts: new Date().toISOString() });
   } catch (e) {
-    return NextResponse.json({ ok: false, db: "unreachable", detail: String(e).slice(0, 200) }, { status: 503 });
+    return NextResponse.json({ ok: false, db: "unreachable", telegram, detail: String(e).slice(0, 200) }, { status: 503 });
   }
 }

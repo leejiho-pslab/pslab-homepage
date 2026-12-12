@@ -5,6 +5,7 @@ import Reveal from "@/components/Reveal";
 import RevealLink from "@/components/RevealLink";
 import HeroVideo from "@/components/HeroVideo";
 import JsonLd from "@/components/JsonLd";
+import SampleForm from "@/components/SampleForm";
 import { breadcrumb, AO_SERVICE } from "@/lib/schema";
 import { BROCHURE } from "@/lib/site";
 import { AO_VIDEO } from "@/lib/assets";
@@ -266,12 +267,30 @@ export default function AlwaysOnPage() {
         </Reveal>
       </section>
 
+      {/* 샘플 3건 무료 신청 — SNS·블로그 CTA 가 모두 이 앵커(#sample)로 들어온다 */}
+      <section id="sample" style={{ borderTop: "1px solid var(--d-border2)", scrollMarginTop: 80 }}>
+        <div className="pad-sec" style={{ maxWidth: 760, margin: "0 auto", padding: "120px 40px 110px", textAlign: "center" }}>
+          <Reveal as="p" style={{ margin: "0 0 22px", fontFamily: "var(--font-mono)", fontSize: 12, fontWeight: 700, letterSpacing: ".3em", color: "var(--d-muted)" }}>FREE SAMPLE — 매주 5곳</Reveal>
+          <Reveal as="h2" style={{ margin: 0, fontSize: "clamp(30px,4.2vw,54px)", fontWeight: 800, letterSpacing: "-.03em", lineHeight: 1.15 }}>우리 가게 톤으로 만든<br />샘플 콘텐츠 3건, 먼저 받아보세요</Reveal>
+          <Reveal as="p" delay={80} style={{ margin: "22px 0 44px", fontSize: 16, lineHeight: 1.75, color: "#b5b5b0" }}>
+            계정 주소와 업종만 남겨 주세요.<br />
+            릴스 커버 1장 · 캐러셀 1편 · 블로그 글 1편을 만들어 보내 드립니다. 비용은 없습니다.
+          </Reveal>
+          <Reveal delay={140}>
+            <SampleForm />
+          </Reveal>
+        </div>
+      </section>
+
       {/* CTA + 푸터 */}
       <section style={{ borderTop: "1px solid var(--d-border2)" }}>
         <div className="pad-sec" style={{ maxWidth: 1200, margin: "0 auto", padding: "150px 40px 90px", textAlign: "center" }}>
           <Reveal as="p" style={{ margin: "0 0 26px", fontFamily: "var(--font-mono)", fontSize: 12, fontWeight: 700, letterSpacing: ".3em", color: "var(--d-muted)" }}>지속의 힘 — 365일 · 5채널 · 멈추는 날 0회</Reveal>
           <Reveal as="h2" style={{ margin: 0, fontSize: "clamp(38px,5.5vw,80px)", fontWeight: 800, letterSpacing: "-.03em", lineHeight: 1.1 }}>하루치가 아니라,<br />1년치가 쌓입니다</Reveal>
-          <RevealLink href="/contact" delay={140} className="btn btn-cta-light" style={{ marginTop: 48, padding: "20px 52px", fontSize: 17 }}>도입 상담하기</RevealLink>
+          <RevealLink href="#sample" delay={140} className="btn btn-cta-light" style={{ marginTop: 48, padding: "20px 52px", fontSize: 17 }}>샘플 3건 무료로 받아보기</RevealLink>
+          <Reveal as="p" delay={170} style={{ margin: "18px 0 0" }}>
+            <a href="/contact" style={{ fontSize: 14, color: "#d8d8d4", textDecoration: "underline", textUnderlineOffset: 4 }}>바로 도입 상담하기 →</a>
+          </Reveal>
           <Reveal as="p" delay={200} style={{ margin: "20px 0 0" }}>
             <a href={BROCHURE.href} download={BROCHURE.filename} style={{ fontSize: 14, color: "#d8d8d4", textDecoration: "underline", textUnderlineOffset: 4 }}>
               또는 솔루션 소개서 PDF 다운로드 ↓
